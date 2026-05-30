@@ -1,0 +1,30 @@
+# Python cache and build artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environments and local Python tooling
+.venv/
+.uv-cache/
+.uv-python/
+
+# Test, notebook, and type-check caches
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local data files generated or used by the pipeline
+data/raw/*
+data/processed/*
+
+# Keep the folder structure if .gitkeep files are added later
+!data/raw/.gitkeep
+!data/processed/.gitkeep

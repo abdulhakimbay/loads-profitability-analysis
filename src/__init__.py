@@ -1,0 +1,2 @@
+"""loads-profitability-analysis package."""
+

@@ -1,0 +1,8 @@
+pandas
+numpy
+pyarrow
+plotly
+jinja2
+pyyaml
+tqdm
+kaleido

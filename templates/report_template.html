@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ project_name }}</title>
+  {% if plotly_js_mode == "cdn" %}
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  {% elif plotly_js_mode == "inline" %}
+  <script>{{ plotly_inline_js | safe }}</script>
+  {% endif %}
+  <style>
+    :root {
+      --bg: #f4efe6;
+      --paper: #fffdf8;
+      --ink: #1f2a37;
+      --muted: #5f6c7b;
+      --line: #d7d0c4;
+      --accent: #0f766e;
+      --accent-2: #d97706;
+      --shadow: 0 24px 60px rgba(31, 42, 55, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Aptos", "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(15, 118, 110, 0.12), transparent 32%),
+        radial-gradient(circle at top right, rgba(217, 119, 6, 0.12), transparent 24%),
+        linear-gradient(180deg, #efe8dd 0%, var(--bg) 28%, #f8f4ec 100%);
+    }
+    .page {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+    .hero {
+      background: linear-gradient(135deg, rgba(15, 118, 110, 0.96), rgba(17, 94, 89, 0.92));
+      color: white;
+      border-radius: 24px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+      margin-bottom: 24px;
+    }
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height: 1.06;
+    }
+    .hero p { margin: 6px 0; color: rgba(255,255,255,0.88); }
+    .section {
+      background: var(--paper);
+      border: 1px solid rgba(215, 208, 196, 0.9);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    h2 { margin-top: 0; font-size: 26px; }
+    h3 { margin-top: 0; font-size: 18px; }
+    .grid {
+      display: grid;
+      gap: 16px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    }
+    .metric {
+      padding: 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #fff 0%, #f8f5ee 100%);
+      border: 1px solid var(--line);
+    }
+    .metric-label {
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .metric-value {
+      font-size: 28px;
+      font-weight: 700;
+    }
+    .chart { margin-top: 12px; }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .muted { color: var(--muted); }
+    ul { margin: 0; padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    .callout {
+      padding: 16px;
+      border-left: 4px solid var(--accent-2);
+      background: #fff7ea;
+      border-radius: 14px;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    .data-table th, .data-table td {
+      border-bottom: 1px solid var(--line);
+      padding: 10px 8px;
+      text-align: left;
+    }
+    .data-table th {
+      color: var(--muted);
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    pre {
+      background: #f3efe7;
+      padding: 14px;
+      border-radius: 14px;
+      overflow-x: auto;
+      border: 1px solid var(--line);
+      font-size: 13px;
+    }
+    @media (max-width: 640px) {
+      .page { padding: 18px 12px 40px; }
+      .hero, .section { border-radius: 18px; padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <p>{{ generated_at }}</p>
+      <h1>{{ project_name }}</h1>
+      <p>Interactive profitability analysis for hourly U.S. loadboard snapshots.</p>
+    </section>
+
+    <section class="section">
+      <h2>Executive Summary</h2>
+      <ul>
+        {% for item in executive_summary %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>How to Read This Report</h2>
+      <div class="callout">
+        Profitability is defined as <strong>price_load / route_miles</strong>. Higher values indicate better revenue per mile.
+      </div>
+      <ul>
+        <li>Load-level charts count each unique <code>load_id</code> once.</li>
+        <li>Visibility analysis uses snapshot-level repetition to approximate how long a load stayed visible.</li>
+        <li>All time-based features are calculated in Central Time, America/Chicago.</li>
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>Key Metrics</h2>
+      <div class="grid">
+        {% for metric in key_metrics %}
+        <div class="metric">
+          <div class="metric-label">{{ metric.label }}</div>
+          <div class="metric-value">{{ metric.value }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Data Processing & Quality</h2>
+      <ul>
+        {% for item in quality_notes %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+      <pre>{{ quality_summary_json }}</pre>
+    </section>
+
+    <section class="section">
+      <h2>Profitability vs Overall Median by Pickup State</h2>
+      <p class="muted">{{ map_note }}</p>
+      {% if map_warning %}
+      <div class="callout">{{ map_warning }}</div>
+      {% endif %}
+      <div class="chart">{{ charts.profitability_map | safe }}</div>
+    </section>
+
+    <section class="section">
+      <h2>Load Volume by State</h2>
+      <p class="muted">High-volume state callouts use a minimum of {{ min_state_volume }} unique loads.</p>
+      <div class="chart">{{ charts.state_volume | safe }}</div>
+      {{ top_states_table | safe }}
+    </section>
+
+    <section class="section">
+      <h2>Low-volume profitability outliers</h2>
+      <p class="muted">These states show high median profitability but have low load volume, so they are not used as primary recommendations.</p>
+      {{ low_volume_outliers_table | safe }}
+    </section>
+
+    <section class="section">
+      <h2>Weekday Analysis</h2>
+      <div class="chart">{{ charts.weekday_profitability | safe }}</div>
+    </section>
+
+    <section class="section">
+      <h2>Time-of-Day Analysis</h2>
+      <div class="chart">{{ charts.hour_new_loads | safe }}</div>
+    </section>
+
+    <section class="section">
+      <h2>Load Type Analysis</h2>
+      <div class="chart">{{ charts.load_type_profitability | safe }}</div>
+    </section>
+
+    <section class="section">
+      <h2>Visibility / Load Lifetime Analysis</h2>
+      <div class="two-col">
+        <div class="chart">{{ charts.visibility_buckets | safe }}</div>
+        <div class="chart">{{ charts.visibility_box | safe }}</div>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Top Lanes and Weak Lanes</h2>
+      <p class="muted">All qualifying lanes use a {{ min_lane_volume }}-load minimum. High-volume lane highlights use {{ min_high_volume_lane }}+ loads.</p>
+      <div class="chart">{{ charts.top_lanes | safe }}</div>
+      <div class="chart">{{ charts.weak_states | safe }}</div>
+      <h3>Top profitable lanes with at least {{ min_lane_volume }} unique loads</h3>
+      {{ top_lanes_table | safe }}
+      <h3>Top profitable high-volume lanes with at least {{ min_high_volume_lane }} unique loads</h3>
+      {{ high_volume_top_lanes_table | safe }}
+      <h3>Weak high-volume lanes</h3>
+      {{ weak_lanes_table | safe }}
+    </section>
+
+    <section class="section">
+      <h2>Practical Recommendations</h2>
+      <ul>
+        {% for item in recommendations %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="section">
+      <h2>Methodology Notes</h2>
+      <ul>
+        {% for item in methodology_notes %}
+        <li>{{ item }}</li>
+        {% endfor %}
+      </ul>
+    </section>
+  </main>
+</body>
+</html>

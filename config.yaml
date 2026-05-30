@@ -1,0 +1,35 @@
+project:
+  name: "loads-profitability-analysis"
+
+input:
+  raw_path: "data/raw/fullscan_loads.csv"
+  processed_snapshot_path: "data/processed/snapshot_loads.parquet"
+  processed_load_level_path: "data/processed/load_level.parquet"
+  data_quality_summary_path: "data/processed/data_quality_summary.json"
+  sample_path: "data/processed/snapshot_loads_sample.csv"
+  chunksize: 25000
+  timezone: "America/Chicago"
+
+columns:
+  load_id: "load_id"
+  captured_at: "captured_at"
+  posted_at: "posted_at"
+  raw_json: "raw_json"
+
+processing:
+  force_rebuild_processed: false
+  min_vehicle_count: 1
+  max_vehicle_count: 3
+  outlier_lower_quantile: 0.01
+  outlier_upper_quantile: 0.99
+
+report:
+  output_path: "report.html"
+  min_state_volume: 300
+  min_lane_volume: 10
+  min_high_volume_lane: 100
+  min_load_type_volume: 100
+  map_color_metric: "profitability_vs_overall_median"
+  map_color_scale: "RdYlGn"
+  map_robust_color_range: true
+  include_plotlyjs: "cdn"
